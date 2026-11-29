@@ -9,6 +9,7 @@ Uso:
 """
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -16,17 +17,46 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import fastf1
 import numpy as np
+from dotenv import load_dotenv
 from core.config import CACHE_DIR
 from core.database_manager import F1Database, F1TelemetryDatabase
 from core.r2_cache import download_session_cache
 from core.logger import get_logger
 
+load_dotenv()
 logger = get_logger(__name__)
 
 _FASTF1_SESSION_MAP = {"SS": "Sprint", "SQ": "Sprint Qualifying"}
 
 
+def _check_storage_before_repair():
+    """Chequea storage de Aiven antes de insertar. Advierte si supera el 75%."""
+    import psycopg2
+    tel_url = (os.environ.get("TELEMETRY_DB_URL") or os.environ["SUPABASE_DB_URL"]).replace("postgres://", "postgresql://", 1)
+    conn = psycopg2.connect(tel_url, options="-c default_transaction_read_only=off")
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT pg_database_size(current_database()), "
+                "pg_size_pretty(pg_database_size(current_database()))"
+            )
+            size_bytes, size_pretty = cur.fetchone()
+            max_bytes = 1 * 1024 ** 3
+            pct = size_bytes / max_bytes * 100
+            print(f"repair | storage check: {pct:.1f}% ({size_pretty} / 1.0 GB)")
+            if pct > 75:
+                print(f"repair | ⚠️  storage al {pct:.1f}% — superó el 75%. Corré ingest_gp.py primero para activar el sliding window.")
+                confirm = input("¿Continuar igualmente? (s/N): ").strip().lower()
+                if confirm != "s":
+                    print("repair | Abortado.")
+                    sys.exit(1)
+    finally:
+        conn.close()
+
+
 def repair(gp_name: str, year: int, session_type: str, driver_filter: list[str]):
+    _check_storage_before_repair()
+
     # R2 → local cache antes de cargar FastF1
     _r2_hit = download_session_cache(year, gp_name, session_type, str(CACHE_DIR))
     logger.info("r2 | cache %s | %s %s %d", "HIT" if _r2_hit else "MISS", session_type, gp_name, year)
