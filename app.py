@@ -558,6 +558,11 @@ if st.session_state.loading_gp:
                         code: db.session_exists(_year, _official, code)
                         for code, _ in st.session_state.sessions_available
                     }
+                    # Reset telemetry selectors so they default to R on the new GP
+                    for _k in ("tel_session", "tel_drv1", "tel_drv2",
+                               "tel_lap1", "tel_lap_ref", "tel_lap_p2",
+                               "tel_chart", "tel_warning_msg", "tel_ai_text"):
+                        st.session_state.pop(_k, None)
                     st.session_state.loading_gp = False
                 else:
                     st.session_state.load_status     = "no_data"
@@ -867,13 +872,18 @@ with tab_telemetry:
 
     # Drivers list — desde la primera sesión disponible con datos
     _sid_map = _cached_session_map(_yr, _gp)
-    _tel_avail = [
+    _sessions_with_data = {
         code for code, _ in st.session_state.sessions_available
         if st.session_state.sessions_db_status.get(code, False)
         and code in ("Q", "SQ", "R", "SS", "FP1", "FP2", "FP3")
+    }
+    # R first so it is the default when the user opens the tab
+    _tel_avail = [
+        code for code in ("R", "Q", "SS", "SQ", "FP1", "FP2", "FP3")
+        if code in _sessions_with_data
     ]
     drivers_list = []
-    for _pref in ("Q", "R", "SQ", "SS", "FP1", "FP2", "FP3"):
+    for _pref in ("R", "Q", "SS", "SQ", "FP1", "FP2", "FP3"):
         _pref_sid = _sid_map.get(_pref)
         if _pref_sid:
             _pref_laps = _cached_laps_data(_pref_sid)
