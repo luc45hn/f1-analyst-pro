@@ -14,7 +14,7 @@ _FASTF1_SESSION_MAP = {
 
 def get_session_data(year, gp_name, session_type="R"):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    fastf1.Cache.enable_cache(str(CACHE_DIR))
+    fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
 
     db = F1Database()
     all_laps_data = []

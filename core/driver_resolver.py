@@ -12,7 +12,7 @@ def get_driver_name_to_code(gp_name: str, year: int = 2026) -> dict:
     mapping = {}
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        fastf1.Cache.enable_cache(str(CACHE_DIR))
+        fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
         for session_name in ["Sprint Qualifying", "Qualifying", "Race", "Sprint"]:
             try:
                 session = fastf1.get_session(year, gp_name, session_name)
@@ -43,7 +43,7 @@ def get_driver_team_map(gp_name: str, year: int = 2026) -> dict:
     mapping = {}
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        fastf1.Cache.enable_cache(str(CACHE_DIR))
+        fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
         for session_name in ["Sprint Qualifying", "Qualifying", "Race", "Sprint"]:
             try:
                 session = fastf1.get_session(year, gp_name, session_name)

@@ -182,7 +182,7 @@ def get_telemetry_zone_table(
     ff1_identifier = _FF1_SESSION_MAP.get(session_type, session_type)
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        fastf1.Cache.enable_cache(str(CACHE_DIR))
+        fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
         session = fastf1.get_session(year, gp_name, ff1_identifier)
         session.load(laps=True, telemetry=True, weather=False, messages=False)
     except Exception as e:
@@ -241,7 +241,7 @@ def plot_telemetry_trace(
 
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        fastf1.Cache.enable_cache(str(CACHE_DIR))
+        fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
         session = fastf1.get_session(year, gp_name, ff1_identifier)
         _log.debug("telemetry | get_session OK → %s", session.name)
         session.load(laps=True, telemetry=True, weather=False, messages=False)

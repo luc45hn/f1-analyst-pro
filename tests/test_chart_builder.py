@@ -1,7 +1,7 @@
 """Tests para core/chart_builder.py — plot_telemetry_trace.
 
 Estrategia de mock:
-- fastf1.get_session y fastf1.Cache.enable_cache se parchean a nivel módulo.
+- fastf1.get_session y fastf1.Cache.configure se parchean a nivel módulo.
 - session.laps se implementa como subclase de pd.DataFrame (_MockLaps)
   cuyos rows devuelven _MockLap (subclase de pd.Series con get_car_data()).
 - CACHE_DIR.mkdir se parchea para evitar I/O de filesystem.
@@ -91,7 +91,7 @@ def _patch_cache_dir(tmp_path):
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_returns_none_on_fastf1_exception(mock_get_session, mock_cache):
     """Si FastF1 lanza excepción al cargar la sesión, retorna None."""
@@ -100,7 +100,7 @@ def test_returns_none_on_fastf1_exception(mock_get_session, mock_cache):
     assert result is None
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_returns_none_when_driver_not_in_session(mock_get_session, mock_cache):
     """Si el piloto no tiene vueltas en la sesión, la figura queda vacía → None."""
@@ -110,7 +110,7 @@ def test_returns_none_when_driver_not_in_session(mock_get_session, mock_cache):
     assert result is None
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_returns_figure_normal_mode_one_driver(mock_get_session, mock_cache):
     """Modo normal con un piloto devuelve Figure con 4 trazas (Speed/Throttle/Brake/Gear)."""
@@ -121,7 +121,7 @@ def test_returns_figure_normal_mode_one_driver(mock_get_session, mock_cache):
     assert len(result.data) == 4
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_returns_figure_normal_mode_two_drivers(mock_get_session, mock_cache):
     """Modo normal con dos pilotos devuelve 8 trazas (4 canales × 2 pilotos)."""
@@ -132,7 +132,7 @@ def test_returns_figure_normal_mode_two_drivers(mock_get_session, mock_cache):
     assert len(result.data) == 8
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_compare_laps_mode_produces_eight_traces(mock_get_session, mock_cache):
     """compare_laps_mode (Q3 + 1 piloto) usa las 2 mejores vueltas → 8 trazas."""
@@ -146,7 +146,7 @@ def test_compare_laps_mode_produces_eight_traces(mock_get_session, mock_cache):
     assert len(result.data) == 8
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_compare_laps_mode_falls_back_when_only_one_valid_lap(mock_get_session, mock_cache):
     """Si solo hay 1 vuelta válida en compare_mode, devuelve Figure con 4 trazas."""
@@ -160,7 +160,7 @@ def test_compare_laps_mode_falls_back_when_only_one_valid_lap(mock_get_session, 
     assert len(result.data) == 4
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_explicit_laps_mode_uses_both_specified_laps(mock_get_session, mock_cache):
     """explicit_laps_mode con lap_numbers=[5,6] produce 8 trazas."""
@@ -174,7 +174,7 @@ def test_explicit_laps_mode_uses_both_specified_laps(mock_get_session, mock_cach
     assert len(result.data) == 8
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_explicit_laps_mode_missing_lap_skipped(mock_get_session, mock_cache):
     """Si lap_numbers incluye una vuelta que no existe, se omite (4 trazas, no 8)."""
@@ -188,7 +188,7 @@ def test_explicit_laps_mode_missing_lap_skipped(mock_get_session, mock_cache):
     assert len(result.data) == 4
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_distance_filter_reduces_data_points(mock_get_session, mock_cache):
     """Con distance_min/max, las trazas tienen menos puntos que sin filtro."""
@@ -213,7 +213,7 @@ def test_distance_filter_reduces_data_points(mock_get_session, mock_cache):
     assert len(result_zone.data[0].x) < len(result_full.data[0].x)
 
 
-@patch("fastf1.Cache.enable_cache")
+@patch("fastf1.Cache.configure")
 @patch("fastf1.get_session")
 def test_trace_labels_contain_driver_and_lap_number(mock_get_session, mock_cache):
     """Los nombres de traza incluyen el código del piloto y el número de vuelta."""

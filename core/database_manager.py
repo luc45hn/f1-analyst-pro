@@ -746,7 +746,7 @@ class F1TelemetryDatabase:
         )
 
     def _connect(self):
-        return psycopg2.connect(self._url)
+        return psycopg2.connect(self._url, options="-c default_transaction_read_only=off")
 
     def insert_telemetry(self, rows: list[dict]):
         """Bulk INSERT con ON CONFLICT DO NOTHING (page_size=1000)."""
@@ -792,6 +792,22 @@ class F1TelemetryDatabase:
             self._engine,
             params={"sid": session_id, "drv": driver},
         )
+
+    def has_driver_telemetry(self, session_id: int, driver_code: str) -> bool:
+        """Devuelve True si ya existen filas para (session_id, driver_code) en telemetry."""
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT 1 FROM telemetry WHERE session_id = %s AND driver = %s LIMIT 1",
+                    (session_id, driver_code),
+                )
+                return cur.fetchone() is not None
+        except Exception:
+            _log.exception("has_driver_telemetry failed | session_id=%s driver=%s", session_id, driver_code)
+            return False
+        finally:
+            conn.close()
 
     def has_telemetry_for_sessions(self, session_ids: list[int]) -> bool:
         """Devuelve True si existe al menos una fila en telemetry para alguno de los session_ids."""

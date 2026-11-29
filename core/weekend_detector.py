@@ -13,7 +13,7 @@ def _get_event(year: int, gp_name: str):
     key = (year, gp_name)
     if key not in _event_cache:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        fastf1.Cache.enable_cache(str(CACHE_DIR))
+        fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
         try:
             event = fastf1.get_event(year, gp_name)
         except ValueError as e:
