@@ -44,8 +44,8 @@ def _check_storage_before_repair():
             max_bytes = 1 * 1024 ** 3
             pct = size_bytes / max_bytes * 100
             print(f"repair | storage check: {pct:.1f}% ({size_pretty} / 1.0 GB)")
-            if pct > 75:
-                print(f"repair | ⚠️  storage al {pct:.1f}% — superó el 75%. Corré ingest_gp.py primero para activar el sliding window.")
+            if pct > 55:
+                print(f"repair | ⚠️  storage al {pct:.1f}% — superó el 55%. Corré ingest_gp.py primero para activar el sliding window.")
                 confirm = input("¿Continuar igualmente? (s/N): ").strip().lower()
                 if confirm != "s":
                     print("repair | Abortado.")

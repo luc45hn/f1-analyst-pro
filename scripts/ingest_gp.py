@@ -58,7 +58,7 @@ def _telemetry_sliding_window():
             pct       = size_bytes / max_bytes * 100
             print(f"telemetry | storage check: {pct:.1f}% ({size_pretty} / {_TELEMETRY_MAX_GB:.1f} GB)")
 
-            if pct <= 65:
+            if pct <= 55:
                 return
 
             cur.execute("SELECT MIN(session_id) FROM telemetry")
