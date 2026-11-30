@@ -17,7 +17,7 @@ from core.database_manager import F1Database, F1TelemetryDatabase
 from core.config import TELEMETRY_DB_URL, SUPABASE_DB_URL, CACHE_DIR
 from core.r2_cache import upload_session_cache
 
-_TELEMETRY_MAX_GB = float(os.getenv("TELEMETRY_MAX_GB", "1"))
+_TELEMETRY_MAX_GB = float(os.getenv("TELEMETRY_MAX_GB", "8"))
 
 _FF1_SESSION_MAP = {
     "SS": "Sprint",

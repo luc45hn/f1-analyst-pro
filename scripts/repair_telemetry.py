@@ -41,7 +41,7 @@ def _check_storage_before_repair():
                 "pg_size_pretty(pg_database_size(current_database()))"
             )
             size_bytes, size_pretty = cur.fetchone()
-            max_bytes = 1 * 1024 ** 3
+            max_bytes = 8 * 1024 ** 3
             pct = size_bytes / max_bytes * 100
             print(f"repair | storage check: {pct:.1f}% ({size_pretty} / 1.0 GB)")
             if pct > 55:
